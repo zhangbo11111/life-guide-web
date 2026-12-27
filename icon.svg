@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F6F4EF"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#D8D2C5" stroke-width="6"/>
+  <!-- Minimalist editorial mountain peaks & water waves -->
+  <path d="M92 326 L198 176 L276 286 L326 218 L420 326 Z" fill="#2C5E4F" opacity="0.92"/>
+  <path d="M198 176 L236 230 L214 236 L198 214 L182 236 L160 230 Z" fill="#F6F4EF" opacity="0.92"/>
+  <path d="M96 364 Q146 344 196 364 T296 364 T396 364 T420 364" fill="none" stroke="#28587B" stroke-width="14" stroke-linecap="round"/>
+  <path d="M124 398 Q174 382 224 398 T324 398 T392 398" fill="none" stroke="#28587B" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="354" cy="144" r="24" fill="#9A3412" opacity="0.82"/>
+</svg>

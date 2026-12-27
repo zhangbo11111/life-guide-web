@@ -1,0 +1,1167 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F4EF" />
+  <meta name="app-version" content="v66" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="人生图鉴" />
+  <title>人生图鉴</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=66" />
+</head>
+<body class="readonly-mode">
+  <div class="app-shell">
+    <!-- Ultra-Compact Sticky Topbar -->
+    <header class="topbar" id="topbar">
+      <div class="top-row">
+        <div class="brand-mini">
+          <button type="button" class="tab-switch-btn" id="tab-switch-btn" title="切换一级栏目" aria-controls="tab-dropdown" aria-expanded="false">
+            <span id="active-tab-title">人生体验</span>
+            <span class="tab-caret">▾</span>
+          </button>
+          <div class="tab-dropdown" id="tab-dropdown" hidden></div>
+          <div class="group-switcher">
+            <button type="button" class="tab-switch-btn" id="group-switch-btn" title="切换二级分组" aria-controls="group-dropdown" aria-expanded="false" hidden>
+              <span id="active-group-title"></span><span class="tab-caret">▾</span>
+            </button>
+            <div class="tab-dropdown" id="group-dropdown" hidden>
+              <div class="group-dd-list" id="group-dropdown-list"></div>
+              <button type="button" class="tab-dd-select group-dd-add" id="btn-add-group" aria-haspopup="dialog">+ 新增分组</button>
+              <div class="course-menu" id="course-menu" hidden>
+                <div class="course-menu-col">
+                  <div class="course-menu-list" id="course-categories" role="group" aria-label="课程分类"></div>
+                  <button type="button" class="tab-dd-select group-dd-add course-edit-only" id="btn-add-course-cat">+ 新增分类</button>
+                </div>
+                <div class="course-menu-col">
+                  <div class="course-menu-list" id="course-options" role="group" aria-label="课程列表"></div>
+                  <button type="button" class="tab-dd-select group-dd-add course-edit-only" id="btn-add-course-item">+ 新增课程</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="sync-dot-btn" id="sync-pill" title="点击同步最新数据">
+            <span class="sync-dot"></span>
+          </button>
+        </div>
+
+        <div class="search-inline" id="search-row">
+          <div class="search-wrap">
+            <input class="search-input" id="search-input" type="text" aria-label="搜索" />
+            <button class="search-clear" id="search-clear" aria-label="清除">×</button>
+          </div>
+          <button class="scope-btn" id="scope-btn" title="切换当前表 / 全库搜索">本表</button>
+        </div>
+
+        <div class="tools">
+          <button class="icon-btn desktop-only" id="btn-wide" title="切换手机框 / 宽屏">宽屏</button>
+          <div class="undo-switcher">
+            <button class="icon-btn" id="global-undo" type="button" disabled aria-controls="undo-dropdown" aria-expanded="false">撤回</button>
+            <div class="tab-dropdown" id="undo-dropdown" hidden></div>
+          </div>
+          <button class="icon-btn" id="btn-edit-mode" type="button" aria-pressed="false" title="切换编辑模式">只读</button>
+          <button class="icon-btn" id="btn-settings" title="同步与数据设置">设置</button>
+        </div>
+      </div>
+
+      <!-- Group Segmented Bar -->
+      <div class="group-bar" id="group-bar"></div>
+
+      <!-- Sheet Horizontal Pill Strip (touch swipe + mouse wheel/drag) -->
+      <div class="sheet-strip" id="sheet-strip"></div>
+
+      <div class="search-status" id="search-status"></div>
+    </header>
+
+    <!-- Main Scroll Content -->
+    <main class="main-content" id="main-content">
+      <!-- Setup Screen -->
+      <section class="setup-screen" id="setup-screen" hidden>
+        <div class="setup-card">
+          <img src="./icon.svg" alt="人生图鉴" class="setup-logo" />
+          <h2>连接你的私人图鉴</h2>
+          <p class="setup-desc">
+            所有数据保存在你自己的 GitCode 私有仓库里，前端页面不含任何隐私信息。填一次令牌即可离线翻看、随时新增并实时同步。
+          </p>
+          <form id="setup-form" class="form-stack">
+            <label>
+              <span>GitCode 用户名</span>
+              <input type="text" id="setup-owner" value="beau1" required />
+            </label>
+            <label>
+              <span>私有仓库名</span>
+              <input type="text" id="setup-repo" value="life-guide" required />
+            </label>
+            <label>
+              <span>个人访问令牌（仅存本机浏览器）</span>
+              <input type="password" id="setup-token" placeholder="粘贴你的 GitCode Access Token" required />
+            </label>
+            <button type="submit" class="primary-btn">连接并同步图鉴</button>
+          </form>
+          <div class="setup-alt">
+            <button type="button" class="text-btn" id="btn-import-initial">或从本地 JSON 备份导入</button>
+          </div>
+          <p class="setup-err" id="setup-err" hidden></p>
+        </div>
+      </section>
+
+      <!-- Global Search Results -->
+      <section class="global-results" id="global-results" hidden></section>
+
+      <!-- Quotes View (4th Tab: 摘抄) -->
+      <section class="quotes-view" id="quotes-view" hidden>
+        <div class="quotes-list" id="quotes-list"></div>
+      </section>
+
+      <article class="course-view" id="course-view" aria-label="课程笔记" hidden></article>
+
+      <!-- Growth View (6th Tab: 成长) -->
+      <section class="growth-view" id="growth-view" aria-label="成长反思与技巧" hidden></section>
+
+      <!-- Ledger View (记账) -->
+      <section class="ledger-view" id="ledger-view" aria-label="记账" hidden></section>
+
+      <!-- Dates View (日期/纪念日) -->
+      <section class="dates-view" id="dates-view" aria-label="日期与纪念日" hidden></section>
+
+      <!-- Memo Cards View (记录平铺卡片) -->
+      <section class="memo-view" id="memo-view" aria-label="记录" hidden></section>
+
+      <!-- Active Sheet View -->
+      <section class="sheet-view" id="sheet-view" hidden>
+        <div class="memo-detail-bar" id="memo-detail-bar" hidden>
+          <button type="button" class="memo-back-btn" id="memo-back-btn">‹ 返回记录</button>
+          <span class="memo-detail-title" id="memo-detail-title"></span>
+          <button type="button" class="mini-btn" id="memo-detail-edit" title="编辑标题或删除">⋯</button>
+        </div>
+        <div class="sheet-meta-line" id="sheet-meta-line" hidden>
+          <span class="count-chip" id="sheet-count" hidden></span>
+          <span class="sheet-sub-text" id="sheet-sub" hidden></span>
+        </div>
+        <div class="chips-bar" id="chips-bar" hidden></div>
+
+        <div id="table-container"></div>
+
+        <!-- Note Cards -->
+        <div class="notes-section" id="notes-section" hidden>
+          <div class="notes-head">
+            <h3>补充</h3>
+            <button class="mini-btn" id="btn-add-note">+ 新增</button>
+          </div>
+          <div class="notes-grid" id="notes-grid"></div>
+        </div>
+        <button type="button" class="add-l4-bottom-btn" id="btn-add-l4-bottom" title="添加四级模块">+</button>
+      </section>
+    </main>
+
+    <div class="scroll-buttons">
+      <button type="button" class="scroll-button-hidden" id="scroll-top" aria-label="滚动到顶部" title="滚动到顶部">⤒</button>
+      <button type="button" class="scroll-button-hidden" id="scroll-bottom" aria-label="滚动到底部" title="滚动到底部">⤓</button>
+    </div>
+
+    <!-- Floating Add Button -->
+    <button class="fab" id="fab-add" aria-label="新增记录" title="新增记录" hidden>+</button>
+  </div>
+
+  <div class="launcher" id="launcher" role="dialog" aria-modal="true" aria-labelledby="launcher-title" hidden>
+    <div class="launcher-inner">
+      <div class="modal-head">
+        <h2 id="launcher-title">人生</h2>
+      </div>
+      <div class="launcher-tabs" id="launcher-tabs"></div>
+      <h3>快捷</h3>
+      <div class="launcher-shortcuts" id="launcher-shortcuts"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看大图" hidden>
+    <div class="lb-toolbar">
+      <button type="button" class="lb-reset" id="lb-reset">重置 · 100%</button>
+      <button type="button" class="lb-download" id="lb-download">下载</button>
+      <button type="button" class="lb-download" id="lb-delete" hidden>删除</button>
+      <span class="lb-counter" id="lb-counter" aria-live="polite" hidden></span>
+      <button type="button" class="lb-close" id="lb-close" aria-label="关闭">×</button>
+    </div>
+    <div class="lb-stage" id="lb-stage">
+      <img id="lb-img" alt="图鉴大图" draggable="false" />
+    </div>
+    <div class="lb-caption" id="lb-caption"></div>
+  </div>
+
+  <div class="modal-backdrop" id="video-lightbox" hidden>
+    <div class="sheet-modal video-modal" role="dialog" aria-modal="true" aria-labelledby="video-lightbox-title">
+      <div class="modal-head">
+        <h3 id="video-lightbox-title">展示视频</h3>
+        <button type="button" class="close-btn" data-close="video-lightbox" aria-label="关闭">×</button>
+      </div>
+      
+      <button type="button" class="mini-btn" id="video-lightbox-download">&#19979;&#36733;&#35270;&#39057;</button>
+      <div class="video-caption" id="video-lightbox-caption" hidden></div>
+      <select class="select-input" id="video-lightbox-select" aria-label="选择视频" hidden></select>
+      <span class="video-counter" id="video-lightbox-counter" hidden></span>
+      <div class="video-preview" id="video-lightbox-player"></div>
+      <div class="video-controls" id="video-lightbox-controls" hidden>
+        <button type="button" id="video-toggle-play" aria-label="暂停视频">❚❚</button><span id="video-current-time">0:00</span><input id="video-seek" type="range" min="0" max="1000" value="0" aria-label="视频进度" /><span id="video-duration">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid Whole-Row Edit Modal (Text + Image Upload/Compression) -->
+  <div class="modal-backdrop" id="cell-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="cell-modal-title">编辑整行</h3>
+        <button class="close-btn" data-close="cell-modal">×</button>
+      </div>
+      <form id="cell-form" class="form-stack">
+        <input type="hidden" id="cf-row-id" />
+        <div id="grid-edit-fields" class="form-stack"></div>
+        <div id="cf-img-section" hidden>
+          <div class="cf-img-head">
+            <span>配图（超 80KB 自动压缩同步 GitCode）</span>
+            <button type="button" class="mini-btn" id="btn-add-cell-img">+ 上传 / 添加图片</button>
+          </div>
+          <input type="file" id="cf-img-file" accept="image/*" hidden />
+          <div class="cf-img-list" id="cf-img-list"></div>
+          <div class="cf-img-tip" id="cf-img-tip"></div>
+        </div>
+        <label>
+          <span>展示图片 / 视频</span>
+          <textarea id="cf-video" rows="1" placeholder="https://...（每行一个链接）"></textarea>
+        </label>
+        <div class="media-upload">
+          <button type="button" class="secondary-btn" id="cf-media-upload">+ 上传图片/视频</button>
+          <input type="file" id="cf-media-file" accept="image/*,video/*" hidden />
+          <span id="cf-media-progress" role="status"></span>
+        </div>
+        <div class="left-actions" id="cf-media-link-actions" hidden>
+          <select class="select-input" id="cf-media-preview-select" aria-label="选择要移除的图片或视频"></select>
+          <button type="button" class="danger-btn" id="btn-delete-cf-media">移除媒体</button>
+        </div>
+        <div class="modal-actions">
+          <div class="left-actions">
+            <button type="button" class="danger-btn" id="btn-del-grid-row">删除整行</button>
+          </div>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quote Add / Edit Modal (极简版) -->
+  <div class="modal-backdrop" id="quote-modal" data-edit-modal hidden>
+    <div class="sheet-modal quote-sheet-modal">
+      <div class="modal-head quote-modal-head">
+        <div class="quote-head-left">
+          <h3 id="quote-modal-title">编辑摘抄</h3>
+          <select id="qf-group" class="select-pill" aria-label="分组"></select>
+        </div>
+        <button class="close-btn" data-close="quote-modal">×</button>
+      </div>
+      <form id="quote-form" class="form-stack">
+        <input type="hidden" id="qf-id" />
+        <textarea id="qf-quote" class="quote-textarea" rows="5" required placeholder="写下摘抄…"></textarea>
+        <div id="qf-more-fields" class="form-stack" hidden>
+          <div class="two-col-inputs">
+            <input type="text" id="qf-author" placeholder="作者（选填）" />
+            <input type="text" id="qf-source" placeholder="出处（选填）" />
+          </div>
+          <input type="text" id="qf-tags" placeholder="标签（选填，空格分隔）" />
+        </div>
+        <div class="modal-actions">
+          <div class="left-actions">
+            <span id="quote-edit-only">
+              <button type="button" class="danger-btn" id="btn-del-quote">删除</button>
+            </span>
+            <button type="button" class="mini-btn" id="btn-quote-copy">复制</button>
+            <button type="button" class="mini-btn" id="btn-quote-more">更多</button>
+          </div>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Grid Row Add Modal (for Museum etc.) -->
+  <div class="modal-backdrop" id="grid-add-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="grid-add-title">新增条目</h3>
+        <button class="close-btn" data-close="grid-add-modal">×</button>
+      </div>
+      <form id="grid-add-form" class="form-stack">
+        <div id="grid-add-fields" class="form-stack"></div>
+        <div id="ga-img-wrap" hidden>
+          <div class="cf-img-head">
+            <span>配图（选填，超 80KB 自动压缩）</span>
+            <button type="button" class="mini-btn" id="btn-ga-img">+ 选择图片</button>
+          </div>
+          <input type="file" id="ga-img-file" accept="image/*" hidden />
+          <div class="cf-img-list" id="ga-img-list"></div>
+          <div class="cf-img-tip" id="ga-img-tip"></div>
+        </div>
+        <label>
+          <span>展示图片 / 视频</span>
+          <textarea id="ga-video" rows="1" placeholder="https://...（每行一个链接）"></textarea>
+        </label>
+        <div class="media-upload">
+          <button type="button" class="secondary-btn" id="ga-media-upload">+ 上传图片/视频</button>
+          <input type="file" id="ga-media-file" accept="image/*,video/*" hidden />
+          <span id="ga-media-progress" role="status"></span>
+        </div>
+        <div class="left-actions" id="ga-media-link-actions" hidden>
+          <select class="select-input" id="ga-media-preview-select" aria-label="选择要移除的图片或视频"></select>
+          <button type="button" class="danger-btn" id="btn-delete-ga-media">移除媒体</button>
+        </div>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Row Add / Edit Bottom Sheet -->
+  <div class="modal-backdrop" id="row-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="row-modal-title">编辑记录</h3>
+        <button class="close-btn" data-close="row-modal">×</button>
+      </div>
+      <form id="row-form" class="form-stack">
+        <input type="hidden" id="f-id" />
+        <label class="checkbox-row">
+          <input type="checkbox" id="f-banner" />
+          <span>设为跨列小标题行</span>
+        </label>
+        <div id="f-group-fields">
+          <div id="wrap-g1">
+            <label><span id="lbl-g1">大类</span><textarea id="f-g1" rows="1"></textarea></label>
+          </div>
+          <div id="wrap-g2">
+            <label><span id="lbl-g2">小类</span><textarea id="f-g2" rows="1"></textarea></label>
+          </div>
+        </div>
+        <label>
+          <span id="lbl-main">内容</span>
+          <textarea id="f-main" rows="2" required></textarea>
+        </label>
+        <label id="wrap-count" hidden>
+          <span>计入数量（默认 1，如一格含多座峰可填对应数字）</span>
+          <input type="number" id="f-count" min="1" step="1" value="1" />
+        </label>
+        <label id="wrap-extra">
+          <span id="lbl-extra">内容</span>
+          <textarea id="f-extra" rows="2"></textarea>
+        </label>
+        <label>
+          <span>个人备注</span>
+          <textarea id="f-note" rows="2"></textarea>
+        </label>
+        <label>
+          <span>展示图片 / 视频</span>
+          <textarea id="f-video" rows="1" placeholder="https://..."></textarea>
+        </label>
+        <div class="media-upload">
+          <button type="button" class="secondary-btn" id="video-upload">+ 上传图片/视频</button>
+          <input type="file" id="video-file" accept="image/*,video/*" hidden />
+          <span id="video-progress" role="status"></span>
+        </div>
+        <select class="select-input" id="video-preview-select" aria-label="选择图片或视频" hidden></select>
+        <div class="video-preview" id="video-preview" hidden></div>
+        <div class="left-actions" id="video-actions" hidden>
+          <button type="button" class="mini-btn" id="btn-download-video">下载</button>
+          <button type="button" class="danger-btn" id="btn-delete-video">删除链接 / 云端文件</button>
+        </div>
+
+        <div class="modal-actions">
+          <div class="left-actions" id="edit-only-actions">
+            <button type="button" class="danger-btn" id="btn-del-row">删除</button>
+            <button type="button" class="mini-btn" id="btn-move-up" title="上移">↑</button>
+            <button type="button" class="mini-btn" id="btn-move-down" title="下移">↓</button>
+          </div>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Note Card Edit Modal -->
+  <div class="modal-backdrop" id="note-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="note-modal-title">编辑笔记卡</h3>
+        <button class="close-btn" data-close="note-modal">×</button>
+      </div>
+      <form id="note-form" class="form-stack">
+        <input type="hidden" id="nf-id" />
+        <label id="nf-title-wrap">
+          <span>标题</span>
+          <input type="text" id="nf-title" required placeholder="例如：16Beat 节奏型" />
+        </label>
+        <label>
+          <span>内容</span>
+          <textarea id="nf-content" rows="7" required></textarea>
+        </label>
+        <div class="modal-actions">
+          <div class="left-actions" id="note-edit-only">
+            <button type="button" class="danger-btn" id="btn-del-note">删除</button>
+          </div>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Level-2 Group Modal -->
+  <div class="modal-backdrop" id="add-group-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="add-group-title">新增分组</h3>
+        <button class="close-btn" data-close="add-group-modal">×</button>
+      </div>
+      <form id="add-group-form" class="form-stack">
+        <label>
+          <span>分组名称</span>
+          <input type="text" id="ag-title" required />
+        </label>
+        <label id="ag-first-sheet-wrap" hidden>
+          <span>初始子表名称（选填，默认同分组名）</span>
+          <input type="text" id="ag-sheet" />
+        </label>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="primary-btn">创建并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Level-3 Sheet Modal -->
+  <div class="modal-backdrop" id="add-sheet-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="add-sheet-title">新增子表</h3>
+        <button class="close-btn" data-close="add-sheet-modal">×</button>
+      </div>
+      <form id="add-sheet-form" class="form-stack">
+        <label>
+          <span id="as-name-label">子表名称</span>
+          <input type="text" id="as-title" required />
+        </label>
+        <label id="as-mode-wrap" hidden>
+          <span>模板类型</span>
+          <select id="as-mode" class="select-input">
+            <option value="gallery">图片</option>
+            <option value="two-col">两列表</option>
+            <option value="three-col-left-tree">三列表</option>
+            <option value="four-col">四列表</option>
+            <option value="notes">文本</option>
+            <option value="outline">大纲</option>
+          </select>
+        </label>
+        <label id="as-note-wrap" hidden><span>备注</span><textarea id="as-note" rows="2"></textarea></label>
+        <div id="as-cols-wrap" class="two-col-inputs" hidden>
+          <input type="text" id="as-col1" value="分类" placeholder="第 1 列名" />
+          <input type="text" id="as-col2" value="内容" placeholder="第 2 列名" />
+          <input type="text" id="as-col3" placeholder="第 3 列名" hidden />
+          <input type="text" id="as-col4" value="补充" placeholder="第 4 列名" hidden />
+        </div>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="primary-btn">创建并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tab-title-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="tab-title-heading">
+      <div class="modal-head">
+        <h3 id="tab-title-heading">编辑栏目名称</h3>
+        <button type="button" class="close-btn" data-close="tab-title-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="tab-title-form" class="form-stack">
+        <label><span>栏目名称</span><input type="text" id="tt-title" required /></label>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="group-settings-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="group-settings-title">
+      <div class="modal-head">
+        <h3 id="group-settings-title">分组设置</h3>
+        <button type="button" class="close-btn" data-close="group-settings-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="group-settings-form" class="form-stack">
+        <label><span>分组名称</span><input type="text" id="gs-title" required /></label>
+        <label id="gs-parent-wrap"><span>所属一级</span><select id="gs-parent-tab" class="select-input"></select></label>
+        <div class="group-swatches" id="gs-accents" role="group" aria-label="分组强调色"></div>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="gs-delete">删除此分组</button>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="batch-merge-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="batch-merge-title">
+      <div class="modal-head">
+        <h3 id="batch-merge-title">编辑合并单元格</h3>
+        <button type="button" class="close-btn" data-close="batch-merge-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="batch-merge-form" class="form-stack">
+        <textarea id="bm-value" rows="3" aria-label="单元格内容"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="bm-first">仅编辑首行</button>
+          <button type="submit" class="primary-btn" id="bm-save">批量更新</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="sheet-settings-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-settings-title">
+      <div class="modal-head">
+        <h3 id="sheet-settings-title">编辑三级分组</h3>
+        <button type="button" class="close-btn" data-close="sheet-settings-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="sheet-settings-form" class="form-stack">
+        <label><span>名称</span><input type="text" id="ss-title" required /></label>
+        <label><span>备注</span><input type="text" id="ss-subtitle" /></label>
+        <label><span>所属二级分组</span><select id="ss-parent-grp" class="select-input"></select></label>
+        <label class="checkbox-row"><input type="checkbox" id="ss-anchors" /><span>显示快捷锚点</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="ss-show-count" /><span>显示计数</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="ss-favorite" /><span>收藏到首页快捷</span></label>
+        <button type="button" class="mini-btn" id="ss-add-section" title="新增四级模块">+</button>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="ss-delete">删除此子表</button>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="section-settings-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="section-settings-title">
+      <div class="modal-head">
+        <h3 id="section-settings-title">模块设置</h3>
+        <button type="button" class="close-btn" data-close="section-settings-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="section-settings-form" class="form-stack">
+        <label><span>模块名称</span><input type="text" id="section-title" required /></label>
+        <label><span>备注</span><textarea id="section-note" rows="2"></textarea></label>
+        <div id="section-table-options" class="form-stack" hidden>
+          <div class="column-ratios" id="section-ratios" style="display:none">
+            <span>拖拽调列宽比例</span>
+            <div class="ratio-bar" id="section-ratio-bar"></div>
+          </div>
+          <p class="form-hint" style="margin:0;font-size:12px;color:var(--ink-soft);">提示：编辑模式下可直接拖动表格顶边框线调整列宽比例。</p>
+          <label class="checkbox-row"><input type="checkbox" id="section-header" /><span>显示表头</span></label>
+          <label><span>播放按钮所在列</span><select class="select-input" id="section-media-col"></select></label>
+          <div class="left-actions">
+            <button type="button" class="mini-btn" id="column-add">添加列</button>
+            <button type="button" class="mini-btn" id="column-delete">删除列</button>
+          </div>
+        </div>
+        <label id="section-show-titles-wrap" class="checkbox-row" hidden><input type="checkbox" id="section-show-titles" /><span>显示图片标题</span></label>
+        <div class="left-actions" id="section-order" hidden>
+          <button type="button" class="mini-btn" id="section-up">↑ 上移</button>
+          <button type="button" class="mini-btn" id="section-down">↓ 下移</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="section-delete" hidden>删除模块</button>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop column-picker" id="column-picker" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="column-picker-title">
+      <div class="modal-head">
+        <h3 id="column-picker-title">选择要删除的列</h3>
+        <button type="button" class="close-btn" data-close="column-picker" aria-label="关闭">×</button>
+      </div>
+      <form id="column-picker-form" class="form-stack">
+        <div class="form-stack" id="column-delete-options"></div>
+        <div class="modal-actions">
+          <button type="submit" class="danger-btn">确认删除列</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gallery-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+      <div class="modal-head">
+        <h3 id="gallery-modal-title">新增图片</h3>
+        <button type="button" class="close-btn" data-close="gallery-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="gallery-form" class="form-stack">
+        <div class="left-actions" id="gallery-edit-actions" hidden>
+          <button type="button" class="mini-btn" id="btn-gallery-prev">← 前移</button>
+          <button type="button" class="mini-btn" id="btn-gallery-next">→ 后移</button>
+          <button type="button" class="danger-btn" id="btn-del-gallery">删除</button>
+        </div>
+        <label><span>标题</span><input type="text" id="gallery-title" required /></label>
+        <label><span>备注（选填）</span><textarea id="gallery-note" rows="2"></textarea></label>
+        <label><span>图片链接</span><input type="url" id="gallery-url" placeholder="https://..." /></label>
+        <div class="media-upload">
+          <button type="button" class="secondary-btn" id="gallery-upload">+ 上传高清原图</button>
+          <input type="file" id="gallery-file" accept="image/*" hidden />
+          <span id="gallery-progress" role="status"></span>
+        </div>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3>同步与备份设置</h3>
+        <button class="close-btn" data-close="settings-modal">×</button>
+      </div>
+      <details class="settings-fold" id="gitcode-settings">
+        <summary>GitCode 同步配置</summary>
+        <form id="settings-form" class="form-stack">
+          <label>
+            <span>GitCode 用户名</span>
+            <input type="text" id="cfg-owner" required />
+          </label>
+          <label>
+            <span>私有仓库名</span>
+            <input type="text" id="cfg-repo" required />
+          </label>
+          <label>
+            <span>分支</span>
+            <input type="text" id="cfg-branch" value="main" required />
+          </label>
+          <label>
+            <span>数据文件路径</span>
+            <input type="text" id="cfg-path" value="data/entertainment.json" required />
+          </label>
+          <label>
+            <span>访问令牌（仅存本机浏览器）</span>
+            <input type="password" id="cfg-token" placeholder="留空则保持原令牌" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-autosync" checked />
+            <span>编辑后自动同步至 GitCode（关闭后仅存本机，点左上角圆点手动同步）</span>
+          </label>
+          <button type="submit" class="primary-btn">保存配置并同步</button>
+          <button type="button" class="secondary-btn" id="btn-force-pull">从云端拉取覆盖本机</button>
+          <button type="button" class="secondary-btn" id="btn-force-push">强制上传本机到云端</button>
+        </form>
+      </details>
+      <details class="settings-fold" id="media-settings">
+        <summary>媒体云存储（COS / OSS / R2）</summary>
+        <form id="media-form" class="form-stack">
+          <label>
+            <span>存储类型</span>
+            <select id="media-provider" class="select-input">
+              <option value="s3">通用 S3 / 腾讯云 COS / Cloudflare R2 / 阿里云 OSS</option>
+            </select>
+          </label>
+          <label><span>上传端点（含存储桶）</span><input type="url" id="media-endpoint" placeholder="https://bucket.example.com" /></label>
+          <label><span>公开读取地址（默认使用上传端点）</span><input type="url" id="media-publicBase" placeholder="https://pub-xxx.r2.dev" /></label>
+          <label><span>区域</span><input type="text" id="media-region" placeholder="ap-shanghai / auto" /></label>
+          <label><span>SecretId / AccessKeyId</span><input type="text" id="media-accessKeyId" autocomplete="off" /></label>
+          <label><span>SecretKey / SecretAccessKey（仅存本机浏览器）</span><input type="password" id="media-secretAccessKey" autocomplete="off" /></label>
+          <label><span>路径前缀（选填）</span><input type="text" id="media-prefix" placeholder="lifeguide/" /></label>
+          <button type="submit" class="secondary-btn">保存媒体设置</button>
+        </form>
+      </details>
+      <details class="settings-fold" id="media-cache-settings">
+        <summary>媒体缓存管理</summary>
+        <div class="form-stack">
+          <div class="backup-meta" id="media-cache-summary" role="status"></div>
+          <div class="form-stack" id="media-cache-modules"></div>
+          <div class="settings-btn-row">
+            <button type="button" class="secondary-btn" id="media-cache-clear-selected" disabled>清除所选</button>
+            <button type="button" class="danger-btn" id="media-cache-clear-all" disabled>全部清除</button>
+          </div>
+        </div>
+      </details>
+      <hr class="sep" />
+      <div class="backup-box">
+        <div class="backup-meta" id="backup-meta"></div>
+        <div class="settings-btn-row">
+          <button type="button" class="secondary-btn" id="btn-export-json">导出 JSON 备份</button>
+          <button type="button" class="secondary-btn" id="btn-import-json">导入 JSON 恢复</button>
+        </div>
+        <input type="file" id="file-import" accept=".json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="sync-conflict-modal" hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sync-conflict-title" aria-describedby="sync-conflict-domains sync-conflict-reason">
+      <div class="modal-head">
+        <h3 id="sync-conflict-title">处理同步冲突</h3>
+        <button type="button" class="close-btn" data-close="sync-conflict-modal" aria-label="关闭">×</button>
+      </div>
+      <p id="sync-conflict-domains"></p>
+      <p id="sync-conflict-reason"></p>
+      <div class="form-stack">
+        <button type="button" class="secondary-btn" id="sync-use-cloud">以云端为准（拉取覆盖本机）</button>
+        <button type="button" class="secondary-btn" id="sync-use-local">以本机为准（强制上传云端）</button>
+        <button type="button" class="text-btn" id="sync-cancel" data-close="sync-conflict-modal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Category / Course Item Modal -->
+  <div class="modal-backdrop" id="course-item-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="ci-modal-title">编辑课程</h3>
+        <button class="close-btn" data-close="course-item-modal">×</button>
+      </div>
+      <form id="course-item-form" class="form-stack">
+        <label>
+          <span id="ci-name-label">名称</span>
+          <input type="text" id="ci-name" required />
+        </label>
+        <label id="ci-cat-wrap" hidden>
+          <span>所属分类</span>
+          <select id="ci-cat"></select>
+        </label>
+        <label id="ci-subgroup-wrap" hidden>
+          <span>所属小组</span>
+          <select id="ci-subgroup-select"></select>
+          <input type="text" id="ci-subgroup-custom" placeholder="输入新小组名称" hidden />
+        </label>
+        <label class="checkbox-row" id="ci-fav-wrap" hidden>
+          <input type="checkbox" id="ci-fav" />
+          <span>收藏到「人生」启动页快捷入口</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="ci-delete" hidden>删除</button>
+          <button type="button" class="secondary-btn" data-close="course-item-modal">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Course Block / Cell Edit Modal -->
+  <div class="modal-backdrop" id="course-block-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="cb-modal-title">编辑内容</h3>
+        <button class="close-btn" data-close="course-block-modal">×</button>
+      </div>
+      <form id="course-block-form" class="form-stack">
+        <label>
+          <span id="cb-text-label">内容（支持 **加粗** 和 [文字](链接)）</span>
+          <textarea id="cb-text" rows="5"></textarea>
+        </label>
+        <div class="form-row-2" id="cb-align-row">
+          <label>
+            <span>水平对齐</span>
+            <select id="cb-align">
+              <option value="left">左对齐</option>
+              <option value="center">居中</option>
+              <option value="right">右对齐</option>
+              <option value="justify">两端对齐</option>
+            </select>
+          </label>
+          <label id="cb-valign-wrap">
+            <span>垂直对齐</span>
+            <select id="cb-valign">
+              <option value="top">顶部对齐</option>
+              <option value="middle">垂直居中</option>
+              <option value="bottom">底部对齐</option>
+            </select>
+          </label>
+        </div>
+        <div id="cb-images-wrap">
+          <label>
+            <span>图片链接（每行一条）</span>
+            <textarea id="cb-images" rows="2" placeholder="可直接上传图片或粘贴图片 URL"></textarea>
+          </label>
+          <div class="upload-row">
+            <input type="file" id="course-img-file" accept="image/*" multiple hidden />
+            <button type="button" class="secondary-btn" id="course-img-upload">上传图片到云端</button>
+            <span class="upload-status" id="course-img-progress"></span>
+          </div>
+        </div>
+        <div class="course-struct-actions" id="cb-cell-actions" hidden>
+          <button type="button" class="secondary-btn" data-cb-op="row-above">上方插行</button>
+          <button type="button" class="secondary-btn" data-cb-op="row-below">下方插行</button>
+          <button type="button" class="secondary-btn" data-cb-op="col-right">右侧插列</button>
+          <button type="button" class="danger-btn" data-cb-op="del-row">删此行</button>
+          <button type="button" class="danger-btn" data-cb-op="del-col">删此列</button>
+          <button type="button" class="danger-btn" data-cb-op="del-table">删整表</button>
+        </div>
+        <div class="course-struct-actions" id="cb-block-actions" hidden>
+          <button type="button" class="secondary-btn" data-cb-op="move-up">上移</button>
+          <button type="button" class="secondary-btn" data-cb-op="move-down">下移</button>
+          <button type="button" class="danger-btn" data-cb-op="del-block">删除此块</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="course-block-modal">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Growth Entry Modal -->
+  <div class="modal-backdrop" id="growth-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="gr-modal-title">新增笔记</h3>
+        <button class="close-btn" data-close="growth-modal">×</button>
+      </div>
+      <form id="growth-form" class="form-stack">
+        <label>
+          <span>标题</span>
+          <input type="text" id="gr-title" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>日期</span>
+            <input type="text" id="gr-date" placeholder="2026-12-26" />
+          </label>
+          <label>
+            <span>标签（空格或逗号分隔）</span>
+            <input type="text" id="gr-tags" placeholder="复盘 社交" />
+          </label>
+        </div>
+        <label>
+          <span>正文内容</span>
+          <textarea id="gr-content" rows="6"></textarea>
+        </label>
+        <label>
+          <span>核心准则 / 一句话小结（可选）</span>
+          <input type="text" id="gr-takeaway" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="gr-delete" hidden>删除</button>
+          <button type="button" class="secondary-btn" data-close="growth-modal">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Growth Group Modal -->
+  <div class="modal-backdrop" id="growth-group-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="gg-modal-title">编辑分组</h3>
+        <button class="close-btn" data-close="growth-group-modal">×</button>
+      </div>
+      <form id="growth-group-form" class="form-stack">
+        <label>
+          <span>分组名称</span>
+          <input type="text" id="gg-title" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="gg-delete" hidden>删除分组</button>
+          <button type="button" class="secondary-btn" data-close="growth-group-modal">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="new-table-modal" data-edit-modal hidden>
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="new-table-title">
+      <div class="modal-head">
+        <h3 id="new-table-title">新增表格</h3>
+        <button type="button" class="close-btn" data-close="new-table-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="new-table-form" class="form-stack">
+        <label><span>列数（1-9）</span><input type="number" id="nt-cols" min="1" max="9" value="3" required /></label>
+        <label><span>行数（1-20）</span><input type="number" id="nt-rows" min="1" max="20" value="3" required /></label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="new-table-modal">取消</button>
+          <button type="submit" class="primary-btn">创建表格</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vault Entry Modal -->
+  <div class="modal-backdrop" id="vault-entry-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="ve-modal-title">新增账号</h3>
+        <button type="button" class="close-btn" data-close="vault-entry-modal">×</button>
+      </div>
+      <form id="vault-entry-form" class="form-stack">
+        <label><span>平台 / 网站</span><input type="text" id="ve-site" required placeholder="例如：GitHub / 教务系统" /></label>
+        <label><span>账号 / 用户名</span><input type="text" id="ve-user" placeholder="手机号 / 邮箱 / 用户名" /></label>
+        <label><span>密码</span><input type="text" id="ve-pass" autocomplete="off" placeholder="输入密码（本地加密保存）" /></label>
+        <label><span>备注（可选）</span><textarea id="ve-note" rows="2" placeholder="绑定手机、密保、用途等"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="ve-delete" hidden>删除</button>
+          <button type="button" class="secondary-btn" data-close="vault-entry-modal">取消</button>
+          <button type="submit" class="primary-btn">加密保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vault Batch Import Modal -->
+  <div class="modal-backdrop" id="vault-import-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3>批量粘贴导入账号</h3>
+        <button type="button" class="close-btn" data-close="vault-import-modal">×</button>
+      </div>
+      <form id="vault-import-form" class="form-stack">
+        <p class="vault-lock-hint">每行一条，支持 Tab（可直接从 Excel 复制）、逗号或空格分隔：<b>平台 账号 密码 备注</b>。所有内容在本地 AES-256-GCM 加密后同步，不会明文上传。</p>
+        <label>
+          <span>粘贴内容</span>
+          <textarea id="vi-text" rows="8" required placeholder="GitHub	zhangsan@126.com	MyPass123	工作账号&#10;复旦教务	24210720315	Pass456	研究生"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="vault-import-modal">取消</button>
+          <button type="submit" class="primary-btn">解析并加密导入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vault Change Master Password Modal -->
+  <div class="modal-backdrop" id="vault-passwd-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3>修改保险箱主密码</h3>
+        <button type="button" class="close-btn" data-close="vault-passwd-modal">×</button>
+      </div>
+      <form id="vault-passwd-form" class="form-stack">
+        <label><span>新主密码</span><input type="password" id="vp-new1" required minlength="4" placeholder="至少 4 位" /></label>
+        <label><span>确认新主密码</span><input type="password" id="vp-new2" required minlength="4" placeholder="再次输入新主密码" /></label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="vault-passwd-modal">取消</button>
+          <button type="submit" class="primary-btn">重新加密并保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mubu Outline Node Edit Modal -->
+  <div class="modal-backdrop" id="outline-node-modal" data-edit-modal hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="on-modal-title">编辑大纲节点</h3>
+        <button type="button" class="close-btn" data-close="outline-node-modal">×</button>
+      </div>
+      <form id="outline-node-form" class="form-stack">
+        <label>
+          <span>节点内容</span>
+          <textarea id="on-text" rows="3" required placeholder="输入节点文字"></textarea>
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>文字颜色</span>
+            <select id="on-color">
+              <option value="">默认</option>
+              <option value="#d93025">红色</option>
+              <option value="#1a73e8">蓝色</option>
+              <option value="#188038">绿色</option>
+              <option value="#8430ce">紫色</option>
+              <option value="#e37400">橙色</option>
+            </select>
+          </label>
+          <label class="checkbox-row" style="align-self:end;padding-bottom:6px">
+            <input type="checkbox" id="on-bold" />
+            <span>加粗显示</span>
+          </label>
+        </div>
+        <label>
+          <span>灰色备注（可选）</span>
+          <textarea id="on-note" rows="2" placeholder="类似幕布的灰色小字备注"></textarea>
+        </label>
+        <div class="outline-ops" id="on-ops-row">
+          <button type="button" class="mini-btn" data-on-op="add-sibling">+ 同级节点</button>
+          <button type="button" class="mini-btn" data-on-op="add-child">+ 子节点</button>
+          <button type="button" class="mini-btn" data-on-op="move-up">↑ 上移</button>
+          <button type="button" class="mini-btn" data-on-op="move-down">↓ 下移</button>
+          <button type="button" class="mini-btn" data-on-op="outdent">← 升级</button>
+          <button type="button" class="mini-btn" data-on-op="indent">→ 降级</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="on-delete">删除节点</button>
+          <button type="button" class="secondary-btn" data-close="outline-node-modal">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mubu Bottom Floating Fold Bar -->
+  <div class="mubu-float-bar" id="mubu-float-bar" hidden>
+    <button type="button" class="mubu-tool-btn" data-float-act="expand">全部展开</button>
+    <button type="button" class="mubu-tool-btn" data-float-act="level2">至二级</button>
+    <button type="button" class="mubu-tool-btn" data-float-act="collapse">全部折叠</button>
+    <button type="button" class="mubu-tool-btn course-edit-only" data-float-act="add-root">+ 节点</button>
+  </div>
+
+  <!-- Mubu Keyboard-Docked Inline Edit Bar -->
+  <div class="mubu-dock-bar" id="mubu-dock-bar" hidden>
+    <button type="button" class="mubu-ib-btn" data-ib-op="add-sibling" aria-label="新增同级" title="新增同级 (Enter)">↵</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="add-child" aria-label="新增子级" title="新增子级">↳</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="outdent" aria-label="升级" title="升级 (Shift+Tab)">←</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="indent" aria-label="降级" title="降级 (Tab)">→</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="color" aria-label="切换颜色" title="切换颜色">◐</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="bold" aria-label="加粗" title="加粗"><b>B</b></button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="note" aria-label="备注" title="添加/编辑备注">✎</button>
+    <button type="button" class="mubu-ib-btn danger" data-ib-op="delete" aria-label="删除" title="删除">✕</button>
+    <button type="button" class="mubu-ib-btn" data-ib-op="done" aria-label="完成" title="完成" style="margin-left:auto">✓</button>
+  </div>
+
+  <!-- Ledger Entry Modal -->
+  <div class="modal-backdrop" id="ledger-modal" hidden>
+    <div class="sheet-modal ledger-sheet-modal">
+      <div class="modal-head">
+        <h3 id="ledger-modal-title">记一笔</h3>
+        <button type="button" class="close-btn" data-close="ledger-modal">×</button>
+      </div>
+      <form id="ledger-form" class="form-stack">
+        <input type="hidden" id="lf-id" />
+        <div class="ledger-type-toggle" id="lf-type-toggle">
+          <button type="button" class="ledger-type-btn active" data-ltype="expense">支出</button>
+          <button type="button" class="ledger-type-btn" data-ltype="income">收入</button>
+        </div>
+        <div class="ledger-amount-box">
+          <span class="ledger-currency">¥</span>
+          <input type="number" id="lf-amount" inputmode="numeric" step="1" min="1" required placeholder="0" autocomplete="off" />
+        </div>
+        <div class="ledger-cat-grid" id="lf-cat-grid"></div>
+        <div class="ledger-date-row">
+          <input type="date" id="lf-date" required />
+          <button type="button" class="mini-btn" id="lf-today">今天</button>
+          <button type="button" class="mini-btn" id="lf-yesterday">昨天</button>
+        </div>
+        <input type="text" id="lf-note" placeholder="备注（选填，例如：午饭、地铁、买书）" />
+        <div class="modal-actions">
+          <div class="left-actions">
+            <button type="button" class="danger-btn" id="lf-delete" hidden>删除</button>
+          </div>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Date / Anniversary Modal -->
+  <div class="modal-backdrop" id="date-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="date-modal-title">新增日期</h3>
+        <button type="button" class="close-btn" data-close="date-modal">×</button>
+      </div>
+      <form id="date-form" class="form-stack">
+        <input type="hidden" id="df-id" />
+        <div class="ledger-type-toggle date-kind-toggle" id="df-kind-toggle">
+          <button type="button" class="ledger-type-btn active" data-dkind="birthday">🎂 生日</button>
+          <button type="button" class="ledger-type-btn" data-dkind="anniversary">💞 纪念日</button>
+          <button type="button" class="ledger-type-btn" data-dkind="countdown">⏳ 倒数日</button>
+        </div>
+        <label>
+          <span>名称</span>
+          <input type="text" id="df-title" required placeholder="例如：妈妈生日、在一起、答辩" />
+        </label>
+        <div class="ledger-type-toggle" id="df-cal-toggle">
+          <button type="button" class="ledger-type-btn active" data-dcal="solar">阳历（公历）</button>
+          <button type="button" class="ledger-type-btn" data-dcal="lunar">农历（阴历）</button>
+        </div>
+        <div id="df-solar-wrap">
+          <label>
+            <span>日期</span>
+            <input type="date" id="df-solar-date" />
+          </label>
+        </div>
+        <div id="df-lunar-wrap" class="date-lunar-row" hidden>
+          <label>
+            <span>出生/起始年（选填）</span>
+            <input type="number" id="df-lunar-year" inputmode="numeric" min="1900" max="2099" placeholder="例如 1975" />
+          </label>
+          <label>
+            <span>农历月</span>
+            <select id="df-lunar-month" class="select-input"></select>
+          </label>
+          <label>
+            <span>农历日</span>
+            <select id="df-lunar-day" class="select-input"></select>
+          </label>
+        </div>
+        <div class="date-remind-row">
+          <label class="checkbox-row"><input type="checkbox" id="df-remind-on" /><span>开启通知提醒</span></label>
+        </div>
+        <div class="date-remind-row" id="df-remind-sub" hidden>
+          <label class="checkbox-row"><input type="checkbox" id="df-remind-week" checked /><span>提前 7 天</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="df-remind-day" checked /><span>当天</span></label>
+        </div>
+        <label>
+          <span>备注（选填）</span>
+          <input type="text" id="df-note" placeholder="礼物想法、习惯、备注等" />
+        </label>
+        <div class="modal-actions">
+          <div class="left-actions">
+            <button type="button" class="danger-btn" id="df-delete" hidden>删除</button>
+          </div>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Memo Card Add/Edit Modal -->
+  <div class="modal-backdrop" id="memo-card-modal" hidden>
+    <div class="sheet-modal">
+      <div class="modal-head">
+        <h3 id="memo-card-modal-title">新建记录</h3>
+        <button type="button" class="close-btn" data-close="memo-card-modal">×</button>
+      </div>
+      <form id="memo-card-form" class="form-stack">
+        <input type="hidden" id="mcf-id" />
+        <label>
+          <span>标题</span>
+          <input type="text" id="mcf-title" required placeholder="例如：外出行李、旅行经验、待学习" />
+        </label>
+        <div id="mcf-type-wrap">
+          <div class="ledger-type-toggle" id="mcf-type-toggle">
+            <button type="button" class="ledger-type-btn active" data-mctype="outline">🌲 大纲</button>
+            <button type="button" class="ledger-type-btn" data-mctype="notes">📝 纯文本</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <div class="left-actions">
+            <button type="button" class="danger-btn" id="mcf-delete" hidden>删除</button>
+          </div>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./local_defaults.js"></script>
+  <script src="./app.js?v=66"></script>
+</body>
+</html>
+
